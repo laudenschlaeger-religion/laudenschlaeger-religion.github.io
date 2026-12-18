@@ -2046,31 +2046,40 @@ const Music={on:true,playing:false,step:0,next:0,timer:null,gain:null,
 
 /* ================= voices ================= */
 const Voice={on:true,
-  // male voices only – the most natural-sounding ones first (Edge "Natural", Chrome "Google UK English Male", Apple voices)
-  MALE:[/Microsoft (Conrad|Killian|Christoph) Online.*Natural/i,/Natural.*(Conrad|Killian|Christoph)/i,/Google Deutsch/i,/^Markus/i,/^Yannick/i,/^Stefan/i,/^Hans/i,/Microsoft (Stefan|Hedda)/i,/\bmale\b/i],
-  FEMALE:/female|katja|amala|vicki|marlene|anna|petra|helena|hedda|zira|samantha|karen|sabine|claudia|steffi|google deutsch$/i,
-  // accent: British or American first, other English accents only as a last resort, never Indian English (e.g. iPad "Rishi")
+  // natürlich klingende deutsche Stimmen zuerst: Edge „Online (Natural)“, Apple „Premium/Erweitert“, Chrome „Google Deutsch“
+  MALE_N:/conrad|killian|florian|christoph|ralf|kasper|markus|yannick|martin|stefan|hans|viktor|jonas|bernd/i,
+  FEMALE_N:/katja|amala|seraphina|louisa|tanja|elke|gisela|klarissa|maja|anna|petra|helena|hedda|marlene|vicki|sabine|claudia|steffi|female|google deutsch/i,
   okLang(v){return /^de/i.test(v.lang);},
-  male(skip){let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}const en=vs.filter(v=>this.okLang(v)&&!this.FEMALE.test(v.name));
-    for(const pass of [/^de[-_]DE/i,/./]){const pool=en.filter(v=>pass.test(v.lang));
-      for(const r of this.MALE){const v=pool.find(v=>r.test(v.name)&&v!==skip);if(v)return v;}}return null;},
+  all(){let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}return vs.filter(v=>this.okLang(v));},
+  score(v){const n=v.name;let s=0;
+    if(/natural|neural/i.test(n))s+=100;else if(/online/i.test(n))s+=80;
+    if(/premium|enhanced|erweitert|verbessert/i.test(n))s+=70;
+    if(/^google/i.test(n))s+=50;
+    if(/^de[-_]DE/i.test(v.lang))s+=10;
+    if(/compact|kompakt|espeak|robot|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i.test(n))s-=60;
+    if(v.localService===false)s+=5;return s;},
+  pick(sex,skip){const vs=this.all().filter(v=>v!==skip);if(!vs.length)return null;
+    const want=sex==="f"?this.FEMALE_N:this.MALE_N,other=sex==="f"?this.MALE_N:this.FEMALE_N;
+    const rank=v=>this.score(v)+(want.test(v.name)?30:other.test(v.name)?-30:0);
+    return vs.slice().sort((x,y)=>rank(y)-rank(x))[0];},
+  male(skip){return this.pick("m",skip);},
+  voiceFor(role){const m=this.pick("m"),f=this.pick("f");
+    if(role==="mehmet"||role==="narr")return f||m;return m||f;},
   speak(text,role,cb,sync){let fired=false;const t0=Date.now(),minMs=String(text||"").length*48+600;
     // never shorter than the time needed to read the subtitle (some browsers report "end" at once when there is no voice)
     const fin=()=>{if(fired)return;const left=minMs-(Date.now()-t0);if(left>0){setTimeout(fin,left);return;}fired=true;cb&&cb();};
     if(!this.on||!text||!("speechSynthesis" in window)){if(cb)setTimeout(fin,String(text||"").length*55+1200);return;}
     if(cb)setTimeout(fin,String(text).length*95+3500); // safety net if the browser never reports the end
     try{speechSynthesis.cancel();
-    role=role||"baron";const baronV=this.male();let v=role!=="baron"?(this.male(baronV)||baronV):baronV;
-    const natural=v&&/natural|google/i.test(v.name);
-    // Baron: deep, slow and nasty · Marco: warm, normal · words: clear
-    const cfg={baron:{pitch:natural?0.55:0.4,rate:0.86},mehmet:{pitch:0.95,rate:0.95},word:{pitch:0.9,rate:0.8},narr:{pitch:1,rate:0.95},kid:{pitch:1.25,rate:1.02}}[role]||{pitch:1,rate:0.95};
-    if(!v){let vs=[];try{vs=speechSynthesis.getVoices();}catch(e){}v=vs.find(x=>/^de[-_]DE/i.test(x.lang)&&this.okLang(x))||vs.find(x=>this.okLang(x))||null;if(role==="baron")cfg.pitch=0.1;else cfg.pitch=Math.min(cfg.pitch,0.6);}
-    const t=role==="baron"?text.replace(/\bHa!/g,"Hah!").replace(/Haha/g,"Hah hah hah").replace(/Hihi/g,"Heh heh"):text;
+    role=role||"baron";const v=this.voiceFor(role);
+    // Tonhöhe nur ganz leicht verändern – starke Verstellung klingt nach Roboter
+    const cfg={baron:{pitch:0.92,rate:0.92},mehmet:{pitch:1,rate:0.95},word:{pitch:1,rate:0.85},narr:{pitch:1,rate:0.97},kid:{pitch:1.08,rate:1}}[role]||{pitch:1,rate:0.96};
+    const t=role==="baron"?text.replace(/Hahaha/g,"Ha ha ha").replace(/Haha/g,"Ha ha").replace(/Hihi/g,"Hi hi"):text;
     const u=new SpeechSynthesisUtterance(t.replace(/–/g,",").replace(/…/g,"..."));if(v){u.voice=v;u.lang=v.lang;}else u.lang="de-DE";u.pitch=cfg.pitch;u.rate=cfg.rate;
     u.onstart=()=>{Music.duck(true);setTimeout(wakeAudio,300);};u.onend=u.onerror=e=>{Music.duck(false);setTimeout(wakeAudio,50);if(e&&e.type==="error"&&e.error==="interrupted")return;setTimeout(fin,350);};const go=()=>{try{speechSynthesis.speak(u);}catch(e){}};if(sync)go();else setTimeout(go,60);}catch(e){}},
   word(w){const on=this.on;this.on=true;this.speak(w,"word");this.on=on;},
   stop(){try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}Music.duck(false);},
-  name(){const v=this.male();return v?v.name:"keine deutsche Männerstimme gefunden – Ersatzstimme wird tiefer gestellt";}
+  name(){const m=this.pick("m"),f=this.pick("f");return (m||f)?("Kasimir: "+(m||f).name+" · Mutter Xenia/Erzähler: "+(f||m).name):"keine deutsche Stimme gefunden";}
 };
 try{if("speechSynthesis" in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};}}catch(e){}
 
