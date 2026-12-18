@@ -1,185 +1,415 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head><script src="/warp-in.js?v=6"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Weltreligionen-Training · Frau Laudenschlägers Welt</title>
-<meta name="description" content="Judentum, Christentum und Islam im Überblick – Quiz, Zuordnen und Lückentext zum selbstständigen Üben.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Übungsseite</title>
 <style>
-/* VOICE: ruhig, klar, ermutigend – ein Lernheft mit Buntglas-Farben
-   IDEA: drei Übungsarten (Quiz, Zuordnen, Lückentext) mit sofortiger Rückmeldung und Sterne-Wertung
-   COLOUR/TYPE: Pergament-Weiß, Tiefblau, Gold und Rubinrot wie Kirchenfenster; Fraunces + Nunito Sans */
-:root{--bg:#fbf7ee;--card:#fff;--ink:#1d2540;--mut:#5d6580;--blue:#27407a;--gold:#c8962b;--ok:#2e8b57;--bad:#c0392b;--line:#e6dfcf}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;background:radial-gradient(900px 380px at 85% -10%,rgba(200,150,43,.18),transparent 60%),radial-gradient(700px 320px at -5% 0,rgba(39,64,122,.12),transparent 60%),var(--bg);min-height:100vh}
-.wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
-a.back{display:inline-block;color:var(--blue);font-weight:800;text-decoration:none;margin-bottom:8px}
-h1{font:700 clamp(28px,5vw,40px)/1.1 Fraunces,Georgia,serif;margin:6px 0 6px;color:var(--blue)}
-h1 em{font-style:normal;color:var(--gold)}
-.sub{color:var(--mut);margin:0 0 18px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 16px "Nunito Sans",sans-serif;padding:10px 16px;border-radius:99px;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 6px 18px rgba(39,64,122,.07)}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-weight:700;margin-bottom:10px}
-.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));width:0;transition:width .3s}
-.q{font:700 clamp(20px,3.6vw,25px)/1.3 Fraunces,Georgia,serif;margin:0 0 14px}
-.opts{display:grid;gap:10px}
-.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fffdf8;border-radius:14px;padding:13px 16px;font:700 17px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer;min-height:48px}
-.opt:hover:not(:disabled){border-color:var(--blue)}
-.opt.ok{background:#e4f5ec;border-color:var(--ok)}
-.opt.bad{background:#fbe6e3;border-color:var(--bad)}
-.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f2efe6;font-weight:600}
-.btn{border:0;background:var(--blue);color:#fff;font:800 17px "Nunito Sans",sans-serif;padding:12px 22px;border-radius:99px;cursor:pointer;min-height:46px;margin-top:14px}
-.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
-.btn:disabled{opacity:.45;cursor:default}
-.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.bucket{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:120px;background:#fffdf8}
-.bucket h3{margin:0 0 8px;font:700 18px Fraunces,Georgia,serif;color:var(--blue)}
-.bucket button.pick{display:block;width:100%;margin:0 0 8px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
-.bucket button.pick.ok{border-color:var(--ok);background:#e4f5ec}.bucket button.pick.bad{border-color:var(--bad);background:#fbe6e3}
-.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:800 16px "Nunito Sans",sans-serif;cursor:pointer;min-height:42px}
-.chip.on{border-color:var(--gold);background:#fff4d6}
-.chip.ok{border-color:var(--ok);background:#e4f5ec}
-.chip.bad{border-color:var(--bad);background:#fbe6e3}
-.gap{margin:0 0 14px;line-height:2.1}
-.gap select{font:700 16px "Nunito Sans",sans-serif;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fffdf8;color:var(--ink);max-width:100%}
-.gap select.ok{border-color:var(--ok);background:#e4f5ec}
-.gap select.bad{border-color:var(--bad);background:#fbe6e3}
-.stars{font-size:34px;letter-spacing:4px;margin:6px 0}
-.big{font:700 28px Fraunces,Georgia,serif;margin:6px 0}
-@media(max-width:620px){.buckets{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#4b3fd9;--acc2:#3b30b8;--accSoft:#eeedfe;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="/">← Zurück zur Galaxie</a>
-  <h1>Weltreligionen-<em>Training</em></h1>
-  <p class="sub">Judentum, Christentum und Islam im Überblick. Such dir eine Übung aus – du bekommst nach jeder Antwort sofort eine Rückmeldung.</p>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div class="card" id="stage" aria-live="polite"></div>
-</div>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <a href="/" style="text-decoration:none;color:inherit;font-weight:800;margin-right:12px" aria-label="Zurück zur Galaxie">←</a><div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
 <script>
-"use strict";
-const $ = (s) => document.querySelector(s);
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "weltreligionen-training",
+  subject: "Religion · Berufsschule",
+  title: "Weltreligionen-Training",
+  intro: "Judentum, Christentum, Islam und was sie verbindet. Trainiere Schritt für Schritt – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Frau Laudenschläger",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundlagen sicher üben",    xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Aufgaben",         xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Knifflig – für Ehrgeizige", xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"judentum", icon:"🕎", title:"Judentum", sub:"Tora · Schabbat · Feste",
+      basis:[
+        {type:"gap", q:"Die fünf Bücher Mose bilden die ___, den Kern der jüdischen Heiligen Schrift.", a:["Tora","Thora"], hint:"Sie beginnt mit T.", explain:"Die Tora (hebräisch „Weisung“) besteht aus den fünf Büchern Mose."},
+        {type:"choice", q:"Wie heißt der wöchentliche Ruhetag im Judentum?", options:["Sonntag","Schabbat","Pessach"], a:1, hint:"Er beginnt am Freitagabend.", explain:"Der Schabbat dauert von Freitagabend bis Samstagabend."},
+        {type:"choice", q:"Wie heißt das jüdische Gotteshaus?", options:["Synagoge","Moschee","Kirche"], a:0, hint:"Der Name kommt aus dem Griechischen: „Versammlung“.", explain:"In der Synagoge wird gebetet, gelernt und gefeiert."},
+        {type:"truefalse", q:"Die Menora ist ein siebenarmiger Leuchter.", a:true, hint:"Zähle die Arme auf Bildern.", explain:"Richtig – die Menora hat sieben Arme."},
+        {type:"gap", q:"Eine Gelehrte oder ein Gelehrter und Lehrer der jüdischen Gemeinde heißt ___.", a:["Rabbiner","Rabbinerin","Rabbi"], hint:"Das Wort bedeutet „mein Lehrer“.", explain:"Rabbiner und Rabbinerinnen lehren, beraten und leiten Gottesdienste."},
+        {type:"choice", q:"Woran erinnert das Fest Pessach?", options:["An den Auszug aus Ägypten","An die Geburt Jesu","An das Ende des Fastens"], a:0, hint:"Befreiung aus der Sklaverei.", explain:"Pessach erinnert an den Auszug der Israeliten aus Ägypten."}
+      ],
+      standard:[
+        {type:"choice", q:"Aus wie vielen Büchern besteht die Tora?", options:["3","5","12"], a:1, hint:"Die „Bücher Mose“.", explain:"Fünf Bücher Mose: Genesis, Exodus, Levitikus, Numeri, Deuteronomium."},
+        {type:"truefalse", q:"Der Schabbat beginnt am Freitagabend.", a:true, hint:"Der jüdische Tag beginnt am Abend.", explain:"Richtig – mit Sonnenuntergang am Freitag."},
+        {type:"gap", q:"Die Hebräische Bibel heißt auch ___ (Kurzwort aus Tora, Propheten, Schriften).", a:["Tanach","Tenach"], hint:"T – N – K.", explain:"Tanach steht für Tora, Newiim (Propheten) und Ketuwim (Schriften)."},
+        {type:"choice", q:"Wie heißt die Feier, mit der ein jüdischer Junge mit 13 Jahren religiös mündig wird?", options:["Taufe","Bar Mizwa","Hadsch"], a:1, hint:"„Sohn des Gebots“.", explain:"Bar Mizwa bedeutet „Sohn des Gebots“. Für Mädchen gibt es die Bat Mizwa."},
+        {type:"sort", q:"Bringe diese Personen der Bibel in die zeitliche Reihenfolge.", items:["Abraham","Mose","David","Salomo"], hint:"Erzvater – Auszug – König – sein Sohn.", explain:"Abraham, Mose (Auszug), David (König), Salomo (sein Sohn, Tempelbau)."},
+        {type:"gap", q:"Pessach erinnert an den Auszug aus ___.", a:["Ägypten","Aegypten"], hint:"Land am Nil.", explain:"Ägypten – die Israeliten wurden aus der Sklaverei befreit."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie heißen die jüdischen Speisevorschriften?", options:["Halal","Koscher","Fasten"], a:1, hint:"„geeignet, erlaubt“ auf Hebräisch.", explain:"Koscher (Kaschrut). „Halal“ ist der islamische Begriff."},
+        {type:"truefalse", q:"Die Tora ist auf Hebräisch geschrieben.", a:true, hint:"Die Sprache der Hebräischen Bibel.", explain:"Richtig – Hebräisch ist die Sprache der Tora."},
+        {type:"choice", q:"Wie heißt das jüdische Lichterfest im Winter?", options:["Purim","Chanukka","Jom Kippur"], a:1, hint:"Es wird mit einem Leuchter mit acht Lichtern plus Diener gefeiert.", explain:"Chanukka erinnert an die Weihe des Tempels in Jerusalem."},
+        {type:"choice", q:"Was ist Jom Kippur?", options:["Der Versöhnungstag","Das Lichterfest","Das Erntedankfest"], a:0, hint:"Höchster jüdischer Feiertag, Tag des Fastens.", explain:"Jom Kippur ist der Versöhnungstag mit Fasten und Gebet."},
+        {type:"sort", q:"Bringe die Teile des Tanach in die richtige Reihenfolge.", items:["Tora","Propheten","Schriften"], hint:"T – N – K.", explain:"Tora (Weisung), Newiim (Propheten), Ketuwim (Schriften)."},
+        {type:"gap", q:"Mose empfängt die Zehn Gebote am Berg ___.", a:["Sinai"], hint:"Berg in der Wüste, beginnt mit S.", explain:"Am Berg Sinai erhält Mose nach der Bibel die Zehn Gebote."}
+      ]},
+    { id:"christentum", icon:"✝️", title:"Christentum", sub:"Bibel · Kirchenjahr · Jesus",
+      basis:[
+        {type:"gap", q:"Die Heilige Schrift der Christen heißt ___.", a:["Bibel"], hint:"Sie besteht aus Altem und Neuem Testament.", explain:"Die Bibel (griechisch „Bücher“)."},
+        {type:"choice", q:"Wie heißt das Gotteshaus der Christen?", options:["Synagoge","Kirche","Moschee"], a:1, hint:"Meist mit Turm und Glocken.", explain:"Christen feiern Gottesdienst in Kirchen."},
+        {type:"choice", q:"Was feiern Christen an Weihnachten?", options:["Die Geburt Jesu","Die Auferstehung Jesu","Das Pfingstwunder"], a:0, hint:"Krippe und Stall.", explain:"Weihnachten – die Geburt Jesu in Bethlehem."},
+        {type:"truefalse", q:"Die Bibel besteht aus dem Alten und dem Neuen Testament.", a:true, hint:"Zwei Teile.", explain:"Richtig."},
+        {type:"choice", q:"Was feiern Christen an Ostern?", options:["Die Geburt Jesu","Die Auferstehung Jesu","Die Taufe Jesu"], a:1, hint:"Wichtigstes Fest der Christen.", explain:"Ostern – die Auferstehung Jesu von den Toten."},
+        {type:"gap", q:"Jesus wuchs in der Stadt ___ auf.", a:["Nazareth"], hint:"Daher „Jesus von …“.", explain:"Jesus von Nazareth."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie viele Evangelien stehen im Neuen Testament?", options:["3","4","12"], a:1, hint:"Matthäus, Markus, Lukas, Johannes.", explain:"Es sind vier Evangelien."},
+        {type:"choice", q:"Welches Fest feiern Christen 50 Tage nach Ostern?", options:["Pfingsten","Advent","Reformationstag"], a:0, hint:"Der Heilige Geist wird gesendet.", explain:"Pfingsten – die Sendung des Heiligen Geistes."},
+        {type:"truefalse", q:"Das Wort „Christus“ bedeutet „der Gesalbte“.", a:true, hint:"Entspricht dem hebräischen „Messias“.", explain:"Richtig – Christus ist die griechische Form von Messias."},
+        {type:"sort", q:"Bringe diese Feste im Kirchenjahr in die richtige Reihenfolge.", items:["Advent","Weihnachten","Ostern","Pfingsten"], hint:"Das Kirchenjahr beginnt mit dem Advent.", explain:"Advent, Weihnachten, Ostern, Pfingsten."},
+        {type:"gap", q:"Mit der ___ wird ein Mensch in die christliche Gemeinschaft aufgenommen.", a:["Taufe"], hint:"Wasser spielt eine Rolle.", explain:"Die Taufe ist ein Sakrament."},
+        {type:"choice", q:"Wie heißt das wichtigste Gebet der Christen, das Jesus seine Jünger gelehrt hat?", options:["Vaterunser","Schma Jisrael","Fatiha"], a:0, hint:"Es beginnt mit „Vater unser im Himmel“.", explain:"Das Vaterunser."}
+      ],
+      profi:[
+        {type:"choice", q:"Wer veröffentlichte 1517 die 95 Thesen und löste damit die Reformation aus?", options:["Martin Luther","Papst Franziskus","Paulus"], a:0, hint:"Wittenberg.", explain:"Martin Luther – 1517."},
+        {type:"choice", q:"Was bedeutet Dreieinigkeit (Trinität)?", options:["Vater, Sohn und Heiliger Geist","Drei verschiedene Götter","Drei Evangelien"], a:0, hint:"Ein Gott in drei Personen.", explain:"Christen glauben an den einen Gott als Vater, Sohn und Heiliger Geist."},
+        {type:"choice", q:"Wie viele Sakramente kennt die evangelische Kirche?", options:["Zwei (Taufe, Abendmahl)","Sieben","Zwölf"], a:0, hint:"Die katholische Kirche zählt sieben.", explain:"Evangelisch: Taufe und Abendmahl. Katholisch: sieben."},
+        {type:"sort", q:"Bringe diese Stationen im Leben Jesu in die Reihenfolge.", items:["Geburt in Bethlehem","Taufe im Jordan","Kreuzigung","Auferstehung"], hint:"Von der Geburt bis Ostern.", explain:"Geburt, Taufe, Kreuzigung, Auferstehung."},
+        {type:"gap", q:"Die Zehn Gebote stehen im ___ Testament (Altes oder Neues).", a:["Alten","alten","Alte","Altes"], hint:"Mose erhält sie am Sinai.", explain:"Im Alten Testament, im 2. und 5. Buch Mose."}
+      ]},
+    { id:"islam", icon:"🕌", title:"Islam", sub:"Koran · fünf Säulen · Ramadan",
+      basis:[
+        {type:"gap", q:"Die Heilige Schrift der Muslime heißt ___.", a:["Koran","Quran","Qur’an"], hint:"Das Wort bedeutet „Rezitation“.", explain:"Der Koran."},
+        {type:"choice", q:"Wie heißt das Gotteshaus der Muslime?", options:["Moschee","Synagoge","Kirche"], a:0, hint:"Oft mit Minarett.", explain:"Muslime beten in der Moschee."},
+        {type:"choice", q:"Wie heißt der Fastenmonat der Muslime?", options:["Ramadan","Advent","Pessach"], a:0, hint:"Fasten von der Morgendämmerung bis zum Sonnenuntergang.", explain:"Der Ramadan."},
+        {type:"truefalse", q:"Gläubige Muslime beten traditionell fünfmal am Tag.", a:true, hint:"Eine der fünf Säulen.", explain:"Richtig – das Gebet (Salat)."},
+        {type:"choice", q:"Wie heißt Gott auf Arabisch?", options:["Jahwe","Allah","Zeus"], a:1, hint:"Auch arabische Christen nutzen dieses Wort.", explain:"Allah bedeutet „der Gott“."},
+        {type:"gap", q:"Die Pilgerfahrt nach Mekka heißt ___.", a:["Hadsch","Haddsch","Hajj"], hint:"Beginnt mit H.", explain:"Die Hadsch soll jeder Muslim, wenn möglich, einmal im Leben machen."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie viele Säulen hat der Islam?", options:["3","5","7"], a:1, hint:"Glaubensbekenntnis, Gebet, Almosen, Fasten, Pilgerfahrt.", explain:"Fünf Säulen."},
+        {type:"sort", q:"Bringe die fünf Säulen des Islam in die übliche Reihenfolge.", items:["Glaubensbekenntnis","Gebet","Almosengabe","Fasten","Pilgerfahrt"], hint:"Beginne mit dem Bekenntnis.", explain:"Schahada, Salat, Zakat, Saum, Hadsch."},
+        {type:"gap", q:"Das islamische Glaubensbekenntnis heißt ___.", a:["Schahada","Shahada"], hint:"Beginnt mit Sch.", explain:"Die Schahada: Es gibt keinen Gott außer Gott, und Mohammed ist sein Gesandter."},
+        {type:"choice", q:"Wen sehen Muslime als letzten Propheten?", options:["Mohammed","Abraham","Mose"], a:0, hint:"Ihm wurde der Koran offenbart.", explain:"Mohammed gilt als „Siegel der Propheten“."},
+        {type:"truefalse", q:"Im Ramadan fasten Muslime nur in der Nacht.", a:false, hint:"Wann essen sie nicht?", explain:"Gefastet wird tagsüber, von der Morgendämmerung bis zum Sonnenuntergang."},
+        {type:"choice", q:"Wie heißt das Fest zum Ende des Ramadan?", options:["Zuckerfest (Id al-Fitr)","Pessach","Pfingsten"], a:0, hint:"Es gibt viel Süßes.", explain:"Das Zuckerfest (Id al-Fitr)."}
+      ],
+      profi:[
+        {type:"choice", q:"Wohin richten Muslime beim Gebet ihren Blick?", options:["Nach Mekka (Kaaba)","Nach Jerusalem","Nach Rom"], a:0, hint:"Die Gebetsnische zeigt die Richtung.", explain:"Zur Kaaba in Mekka (Kibla)."},
+        {type:"choice", q:"Wie heißt der Gebetsruf?", options:["Adhan","Amen","Schma"], a:0, hint:"Er erklingt vom Minarett.", explain:"Der Adhan (türkisch Ezan)."},
+        {type:"truefalse", q:"Nach islamischem Glauben wurde der Koran dem Propheten Mohammed offenbart.", a:true, hint:"Durch den Engel Gabriel.", explain:"Richtig."},
+        {type:"choice", q:"Wie heißt die Almosengabe, eine der fünf Säulen?", options:["Zakat","Hadsch","Salat"], a:0, hint:"Abgabe für Bedürftige.", explain:"Zakat."},
+        {type:"sort", q:"Bringe die fünf täglichen Gebetszeiten in die Reihenfolge.", items:["Morgen (Fadschr)","Mittag (Dhuhr)","Nachmittag (Asr)","Abend (Maghrib)","Nacht (Ischa)"], hint:"Vom Morgen bis in die Nacht.", explain:"Fadschr, Dhuhr, Asr, Maghrib, Ischa."},
+        {type:"gap", q:"Das islamische Opferfest erinnert an die Opferbereitschaft des Propheten ___ (Abraham).", a:["Ibrahim","Abraham"], hint:"Arabische Form von Abraham.", explain:"Ibrahim."}
+      ]},
+    { id:"gemeinsam", icon:"🤝", title:"Gemeinsam & Dialog", sub:"Abraham · Toleranz · Grundgesetz",
+      basis:[
+        {type:"choice", q:"Auf wen berufen sich Juden, Christen und Muslime gemeinsam?", options:["Abraham","Luther","Konstantin"], a:0, hint:"Stammvater des Glaubens.", explain:"Abraham (arabisch Ibrahim)."},
+        {type:"truefalse", q:"Juden, Christen und Muslime glauben an einen einzigen Gott.", a:true, hint:"mono = ein.", explain:"Alle drei sind monotheistische Religionen."},
+        {type:"gap", q:"Den Glauben an nur einen Gott nennt man ___.", a:["Monotheismus"], hint:"Mono = ein, Theos = Gott.", explain:"Monotheismus."},
+        {type:"gap", q:"Christen feiern ihren Hauptgottesdienst am ___.", a:["Sonntag"], hint:"Der erste Tag der Woche.", explain:"Am Sonntag."},
+        {type:"truefalse", q:"Der Schabbat ist am Samstag.", a:true, hint:"Freitagabend bis Samstagabend.", explain:"Richtig."}
+      ],
+      standard:[
+        {type:"choice", q:"Welche Zuordnung stimmt?", options:["Tora – Judentum, Koran – Islam, Bibel – Christentum","Tora – Islam, Koran – Christentum, Bibel – Judentum","Koran – Judentum, Bibel – Islam, Tora – Christentum"], a:0, hint:"Die Heiligen Schriften.", explain:"Tora, Koran, Bibel."},
+        {type:"truefalse", q:"Das Alte Testament der Christen und die Hebräische Bibel haben große Teile gemeinsam.", a:true, hint:"Gemeinsame Geschichten, z. B. Abraham und Mose.", explain:"Richtig."},
+        {type:"choice", q:"Welche Stadt ist Juden, Christen und Muslimen heilig?", options:["Jerusalem","Rom","Kairo"], a:0, hint:"Klagemauer, Grabeskirche, Felsendom.", explain:"Jerusalem."},
+        {type:"gap", q:"Christen fasten in der ___ vor Ostern.", a:["Passionszeit","Fastenzeit"], hint:"Etwa sieben Wochen.", explain:"In der Passions- oder Fastenzeit."},
+        {type:"choice", q:"Wie heißt die Person, die in der Moschee das Gebet leitet?", options:["Imam","Rabbiner","Pfarrer"], a:0, hint:"Vorbeter.", explain:"Der Imam."}
+      ],
+      profi:[
+        {type:"choice", q:"Was ist ein interreligiöser Dialog?", options:["Ein Gespräch zwischen Religionen zum gegenseitigen Verstehen","Der Übertritt in eine andere Religion","Ein Streit über Glaubensfragen"], a:0, hint:"Miteinander reden statt übereinander.", explain:"Ein respektvolles Gespräch zwischen Angehörigen verschiedener Religionen."},
+        {type:"truefalse", q:"Die Religionsfreiheit ist in Deutschland im Grundgesetz geschützt.", a:true, hint:"Artikel 4.", explain:"Richtig – Artikel 4 Grundgesetz."},
+        {type:"choice", q:"Was bedeutet Toleranz?", options:["Andere Überzeugungen aushalten und respektieren","Alle Religionen gleichermaßen glauben","Die eigene Religion aufgeben"], a:0, hint:"Respekt, auch bei Unterschieden.", explain:"Toleranz heißt, andere Überzeugungen zu respektieren, ohne die eigene aufzugeben."},
+        {type:"sort", q:"Bringe die drei Religionen nach ihrer Entstehung in die Reihenfolge.", items:["Judentum","Christentum","Islam"], hint:"Alt bis jung.", explain:"Judentum, Christentum, Islam."},
+        {type:"gap", q:"Artikel ___ des Grundgesetzes schützt die Glaubens- und Religionsfreiheit.", a:["4"], hint:"Eine Zahl unter fünf.", explain:"Artikel 4 GG."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Judentum", rows:[["Heilige Schrift","Tora (5 Bücher Mose), Tanach"],["Gotteshaus","Synagoge"],["Ruhetag","Schabbat (Fr-Abend bis Sa-Abend)"],["Feste","Pessach · Chanukka · Jom Kippur"]]},
+    {title:"Christentum", rows:[["Heilige Schrift","Bibel (Altes + Neues Testament)"],["Gotteshaus","Kirche"],["Feste","Weihnachten · Ostern · Pfingsten"],["Sakramente","Taufe · Abendmahl (+ 5 katholisch)"]]},
+    {title:"Islam", rows:[["Heilige Schrift","Koran"],["Gotteshaus","Moschee"],["Fünf Säulen","Bekenntnis · Gebet · Almosen · Fasten · Pilgerfahrt"],["Feste","Ramadan · Zuckerfest · Opferfest"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Versuch’s noch einmal.","Kein Problem – Fehler sind zum Lernen da.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Stark! 💪","Genau so! ✅","Super gemacht! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Entdecker:in","Profi in Ausbildung","Könner:in","Expert:in","Meister:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
 
-/* ================= INHALT – hier lassen sich Fragen leicht ändern ================= */
-const QUIZ = [
-  { q: "Wie heißt die Heilige Schrift der Muslime?", o: ["Koran", "Tora", "Bibel"], a: 0, e: "Der Koran gilt Muslimen als das Wort Gottes, das dem Propheten Mohammed offenbart wurde." },
-  { q: "Wie heißt der wöchentliche Ruhetag im Judentum?", o: ["Schabbat", "Ramadan", "Pessach"], a: 0, e: "Der Schabbat beginnt am Freitagabend und endet am Samstagabend." },
-  { q: "Was bedeutet das Wort „Christus“?", o: ["Der Gesalbte", "Der Lehrer", "Der Prophet"], a: 0, e: "„Christus“ ist die griechische Übersetzung von „Messias“ – der Gesalbte." },
-  { q: "Wie viele Evangelien stehen im Neuen Testament?", o: ["3", "4", "12"], a: 1, e: "Es sind vier: Matthäus, Markus, Lukas und Johannes." },
-  { q: "Woran erinnert das jüdische Fest Pessach?", o: ["An den Auszug aus Ägypten", "An die Geburt Jesu", "An die Offenbarung des Korans"], a: 0, e: "Pessach erinnert an die Befreiung der Israeliten aus der Sklaverei in Ägypten." },
-  { q: "Was feiern Christen an Ostern?", o: ["Die Auferstehung Jesu", "Die Geburt Jesu", "Das Kommen des Heiligen Geistes"], a: 0, e: "Ostern ist das wichtigste Fest der Christen. Pfingsten erinnert an den Heiligen Geist, Weihnachten an die Geburt Jesu." },
-  { q: "Wie heißt der Fastenmonat der Muslime?", o: ["Ramadan", "Hadsch", "Advent"], a: 0, e: "Im Ramadan fasten Muslime von der Morgendämmerung bis zum Sonnenuntergang." },
-  { q: "Wie oft am Tag beten gläubige Muslime traditionell?", o: ["Dreimal", "Fünfmal", "Siebenmal"], a: 1, e: "Das Gebet (Salat) ist eine der fünf Säulen des Islam und wird fünfmal täglich verrichtet." },
-  { q: "Wie heißt das Gotteshaus der Juden?", o: ["Synagoge", "Moschee", "Kathedrale"], a: 0, e: "Die Synagoge ist Ort des Gebets, des Lernens und der Gemeinschaft." },
-  { q: "Auf wen berufen sich Juden, Christen und Muslime gemeinsam?", o: ["Abraham", "Konstantin", "Luther"], a: 0, e: "Abraham gilt in allen drei Religionen als Stammvater des Glaubens an den einen Gott." },
-  { q: "Wie heißt die Pilgerfahrt der Muslime nach Mekka?", o: ["Hadsch", "Zakat", "Schahada"], a: 0, e: "Die Hadsch soll jede Muslimin und jeder Muslim, wenn möglich, einmal im Leben unternehmen." },
-  { q: "Welche Schrift ist der Kern der jüdischen Bibel (Tanach)?", o: ["Die Tora", "Das Evangelium", "Der Koran"], a: 0, e: "Die Tora umfasst die fünf Bücher Mose. Der Tanach enthält außerdem die Propheten und die Schriften." }
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
 ];
-const BUCKETS = ["Judentum", "Christentum", "Islam"];
-const SORT = [
-  ["Tora", 0], ["Synagoge", 0], ["Pessach", 0], ["Schabbat", 0],
-  ["Bibel", 1], ["Pfingsten", 1], ["Taufe", 1], ["Abendmahl", 1],
-  ["Koran", 2], ["Moschee", 2], ["Ramadan", 2], ["Hadsch", 2]
-];
-const GAPS = [
-  { t: "Die Heilige Schrift der Christen heißt {0}. Ihr zweiter Teil ist das {1} Testament.", s: [["Bibel", "Koran", "Tora"], ["Neue", "Alte", "Erste"]], a: [0, 0], e: "Bibel – Neues Testament (Evangelien und Briefe). Der erste Teil ist das Alte Testament." },
-  { t: "Muslime beten {0} am Tag in Richtung {1}.", s: [["fünfmal", "einmal", "zehnmal"], ["Mekka", "Jerusalem", "Rom"]], a: [0, 0], e: "Fünfmal täglich, in Richtung der Kaaba in Mekka." },
-  { t: "Im Judentum ist der {0} ein Tag der Ruhe. Der siebenarmige Leuchter heißt {1}.", s: [["Schabbat", "Sonntag", "Ramadan"], ["Menora", "Kerze", "Monstranz"]], a: [0, 0], e: "Schabbat und Menora – die Menora hat sieben Arme." },
-  { t: "An {0} feiern Christen die Geburt Jesu, an {1} seine Auferstehung.", s: [["Weihnachten", "Pfingsten", "Advent"], ["Ostern", "Weihnachten", "Pfingsten"]], a: [0, 0], e: "Weihnachten – Geburt, Ostern – Auferstehung." },
-  { t: "Die {0} Säulen des Islam sind unter anderem das Glaubensbekenntnis, das Gebet, das Fasten, die Almosengabe und die {1}.", s: [["fünf", "drei", "zehn"], ["Hadsch", "Taufe", "Beichte"]], a: [0, 0], e: "Fünf Säulen: Schahada, Salat, Zakat, Saum (Fasten) und Hadsch." }
-];
-/* ================================================================================ */
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
 
-const TABS = [["quiz", "❓ Quiz"], ["sort", "🧩 Zuordnen"], ["gap", "✍️ Lückentext"]];
-const tabs = $("#tabs"), stage = $("#stage");
-let mode = "quiz";
-TABS.forEach(([id, t]) => { const b = document.createElement("button"); b.textContent = t; b.id = "t-" + id; b.setAttribute("role", "tab"); b.onclick = () => { mode = id; start(); }; tabs.append(b); });
-function start() { TABS.forEach(([id]) => $("#t-" + id).setAttribute("aria-selected", id === mode)); ({ quiz, sort, gap })[mode](); }
-const starsFor = (p) => p >= .9 ? 3 : p >= .6 ? 2 : p > 0 ? 1 : 0;
-function result(score, total, again) {
-  const n = starsFor(score / total);
-  stage.innerHTML = `<div class="big">Geschafft!</div><div class="stars" aria-label="${n} von 3 Sternen">${"★".repeat(n)}${"☆".repeat(3 - n)}</div>
-    <p><b>${score} von ${total}</b> richtig. ${score === total ? "Alles richtig – stark!" : score / total >= .6 ? "Gut gemacht – ein bisschen Wiederholen lohnt sich noch." : "Übung macht den Meister – probier es gleich noch einmal."}</p>
-    <button class="btn" id="again">Nochmal üben</button> <button class="btn alt" id="other">Andere Übung</button>`;
-  $("#again").onclick = again; $("#other").onclick = () => { mode = TABS[(TABS.findIndex(t => t[0] === mode) + 1) % TABS.length][0]; start(); };
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
 }
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#4b3fd9","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
 
-function quiz() {
-  const qs = shuffle(QUIZ); let i = 0, score = 0;
-  const show = () => {
-    if (i >= qs.length) return result(score, qs.length, quiz);
-    const q = qs[i], idx = shuffle(q.o.map((_, k) => k));
-    stage.innerHTML = `<div class="bar"><span>Frage ${i + 1} von ${qs.length}</span><span>${score} richtig</span></div><div class="prog"><i style="width:${i / qs.length * 100}%"></i></div>
-      <p class="q">${esc(q.q)}</p><div class="opts">${idx.map(k => `<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join("")}</div><div id="fb"></div>`;
-    stage.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-      const k = +b.dataset.k, right = k === q.a; if (right) score++;
-      stage.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === q.a) o.classList.add("ok"); });
-      if (!right) b.classList.add("bad");
-      $("#fb").innerHTML = `<div class="fb">${right ? "✅ Richtig! " : "❌ Nicht ganz. "}${esc(q.e)}</div><button class="btn" id="nx">${i + 1 < qs.length ? "Weiter" : "Ergebnis"}</button>`;
-      $("#nx").onclick = () => { i++; show(); }; $("#nx").focus();
-    });
-  };
-  show();
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
 }
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
 
-function sort() {
-  const items = shuffle(SORT.map(([t, b]) => ({ t, b, placed: null })));
-  let sel = null, checked = false;
-  const draw = () => {
-    const pool = items.filter(x => x.placed === null);
-    stage.innerHTML = `<p class="q">Zu welcher Religion gehört der Begriff?</p>
-      <p class="sub" style="margin:0 0 8px">Tippe erst einen Begriff an, dann die passende Religion.</p>
-      <div class="pool">${pool.map(x => `<button class="chip ${x === sel ? "on" : ""}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join("") || "<i>Alle Begriffe sind verteilt.</i>"}</div>
-      <div class="buckets">${BUCKETS.map((n, k) => `<div class="bucket" data-b="${k}" tabindex="0" role="button" aria-label="${n}"><h3>${n}</h3>${items.filter(x => x.placed === k).map(x => `<button class="pick ${checked ? (x.b === k ? "ok" : "bad") : ""}" data-t="${esc(x.t)}">${esc(x.t)}${checked ? (x.b === k ? " ✅" : " ❌") : ""}</button>`).join("")}</div>`).join("")}</div>
-      <div id="fb"></div>
-      <button class="btn" id="chk" ${pool.length || checked ? "disabled" : ""}>Prüfen</button>`;
-    stage.querySelectorAll(".chip").forEach(c => c.onclick = () => { sel = items.find(x => x.t === c.dataset.t); draw(); });
-    stage.querySelectorAll(".bucket").forEach(bk => bk.onclick = (ev) => {
-      if (checked) return;
-      const pk = ev.target.closest(".pick");
-      if (pk) { items.find(x => x.t === pk.dataset.t).placed = null; sel = null; draw(); return; }
-      if (sel) { sel.placed = +bk.dataset.b; sel = null; draw(); }
-    });
-    $("#chk").onclick = () => {
-      checked = true; const ok = items.filter(x => x.placed === x.b).length; draw();
-      $("#fb").innerHTML = `<div class="fb">${ok === items.length ? "✅ Alles richtig!" : `${ok} von ${items.length} richtig. Die ❌ gehören woanders hin.`}</div><button class="btn" id="re">Nochmal</button>`;
-      $("#chk").disabled = true; $("#re").onclick = sort;
-    };
-  };
-  draw();
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
-function gap() {
-  const gs = shuffle(GAPS); let i = 0, score = 0;
-  const show = () => {
-    if (i >= gs.length) return result(score, gs.length, gap);
-    const g = gs[i];
-    const html = esc(g.t).replace(/\{(\d)\}/g, (_, n) => `<select data-n="${n}" aria-label="Lücke ${+n + 1}"><option value="">…</option>${shuffle(g.s[n].map((o, k) => [o, k])).map(([o, k]) => `<option value="${k}">${esc(o)}</option>`).join("")}</select>`);
-    stage.innerHTML = `<div class="bar"><span>Satz ${i + 1} von ${gs.length}</span><span>${score} richtig</span></div><div class="prog"><i style="width:${i / gs.length * 100}%"></i></div>
-      <p class="q">Setze die richtigen Wörter ein.</p><p class="gap">${html}</p><div id="fb"></div><button class="btn" id="chk">Prüfen</button>`;
-    $("#chk").onclick = () => {
-      const sels = [...stage.querySelectorAll("select")];
-      if (sels.some(s => s.value === "")) { $("#fb").innerHTML = `<div class="fb">Bitte fülle erst alle Lücken aus.</div>`; return; }
-      let all = true; sels.forEach(s => { const r = +s.value === g.a[+s.dataset.n]; s.classList.add(r ? "ok" : "bad"); s.disabled = true; if (!r) all = false; });
-      if (all) score++;
-      $("#fb").innerHTML = `<div class="fb">${all ? "✅ Richtig! " : "❌ Nicht ganz. "}${esc(g.e)}</div>`;
-      const b = $("#chk"); b.textContent = i + 1 < gs.length ? "Weiter" : "Ergebnis"; b.onclick = () => { i++; show(); };
-    };
-  };
-  show();
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
 }
-start();
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
 </script>
 </body>
 </html>
