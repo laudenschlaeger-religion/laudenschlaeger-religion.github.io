@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weltreligionen-Training · Frau Laudenschlägers Welt</title>
+<meta name="description" content="Judentum, Christentum und Islam im Überblick – Quiz, Zuordnen und Lückentext zum selbstständigen Üben.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, ermutigend – ein Lernheft mit Buntglas-Farben
+   IDEA: drei Übungsarten (Quiz, Zuordnen, Lückentext) mit sofortiger Rückmeldung und Sterne-Wertung
+   COLOUR/TYPE: Pergament-Weiß, Tiefblau, Gold und Rubinrot wie Kirchenfenster; Fraunces + Nunito Sans */
+:root{--bg:#fbf7ee;--card:#fff;--ink:#1d2540;--mut:#5d6580;--blue:#27407a;--gold:#c8962b;--ok:#2e8b57;--bad:#c0392b;--line:#e6dfcf}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;background:radial-gradient(900px 380px at 85% -10%,rgba(200,150,43,.18),transparent 60%),radial-gradient(700px 320px at -5% 0,rgba(39,64,122,.12),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+a.back{display:inline-block;color:var(--blue);font-weight:800;text-decoration:none;margin-bottom:8px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 Fraunces,Georgia,serif;margin:6px 0 6px;color:var(--blue)}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 16px "Nunito Sans",sans-serif;padding:10px 16px;border-radius:99px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 6px 18px rgba(39,64,122,.07)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-weight:700;margin-bottom:10px}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));width:0;transition:width .3s}
+.q{font:700 clamp(20px,3.6vw,25px)/1.3 Fraunces,Georgia,serif;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fffdf8;border-radius:14px;padding:13px 16px;font:700 17px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:#e4f5ec;border-color:var(--ok)}
+.opt.bad{background:#fbe6e3;border-color:var(--bad)}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#f2efe6;font-weight:600}
+.btn{border:0;background:var(--blue);color:#fff;font:800 17px "Nunito Sans",sans-serif;padding:12px 22px;border-radius:99px;cursor:pointer;min-height:46px;margin-top:14px}
+.btn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.bucket{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:120px;background:#fffdf8}
+.bucket h3{margin:0 0 8px;font:700 18px Fraunces,Georgia,serif;color:var(--blue)}
+.bucket button.pick{display:block;width:100%;margin:0 0 8px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
+.bucket button.pick.ok{border-color:var(--ok);background:#e4f5ec}.bucket button.pick.bad{border-color:var(--bad);background:#fbe6e3}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font:800 16px "Nunito Sans",sans-serif;cursor:pointer;min-height:42px}
+.chip.on{border-color:var(--gold);background:#fff4d6}
+.chip.ok{border-color:var(--ok);background:#e4f5ec}
+.chip.bad{border-color:var(--bad);background:#fbe6e3}
+.gap{margin:0 0 14px;line-height:2.1}
+.gap select{font:700 16px "Nunito Sans",sans-serif;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fffdf8;color:var(--ink);max-width:100%}
+.gap select.ok{border-color:var(--ok);background:#e4f5ec}
+.gap select.bad{border-color:var(--bad);background:#fbe6e3}
+.stars{font-size:34px;letter-spacing:4px;margin:6px 0}
+.big{font:700 28px Fraunces,Georgia,serif;margin:6px 0}
+@media(max-width:620px){.buckets{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Zurück zur Galaxie</a>
+  <h1>Weltreligionen-<em>Training</em></h1>
+  <p class="sub">Judentum, Christentum und Islam im Überblick. Such dir eine Übung aus – du bekommst nach jeder Antwort sofort eine Rückmeldung.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card" id="stage" aria-live="polite"></div>
+</div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ================= INHALT – hier lassen sich Fragen leicht ändern ================= */
+const QUIZ = [
+  { q: "Wie heißt die Heilige Schrift der Muslime?", o: ["Koran", "Tora", "Bibel"], a: 0, e: "Der Koran gilt Muslimen als das Wort Gottes, das dem Propheten Mohammed offenbart wurde." },
+  { q: "Wie heißt der wöchentliche Ruhetag im Judentum?", o: ["Schabbat", "Ramadan", "Pessach"], a: 0, e: "Der Schabbat beginnt am Freitagabend und endet am Samstagabend." },
+  { q: "Was bedeutet das Wort „Christus“?", o: ["Der Gesalbte", "Der Lehrer", "Der Prophet"], a: 0, e: "„Christus“ ist die griechische Übersetzung von „Messias“ – der Gesalbte." },
+  { q: "Wie viele Evangelien stehen im Neuen Testament?", o: ["3", "4", "12"], a: 1, e: "Es sind vier: Matthäus, Markus, Lukas und Johannes." },
+  { q: "Woran erinnert das jüdische Fest Pessach?", o: ["An den Auszug aus Ägypten", "An die Geburt Jesu", "An die Offenbarung des Korans"], a: 0, e: "Pessach erinnert an die Befreiung der Israeliten aus der Sklaverei in Ägypten." },
+  { q: "Was feiern Christen an Ostern?", o: ["Die Auferstehung Jesu", "Die Geburt Jesu", "Das Kommen des Heiligen Geistes"], a: 0, e: "Ostern ist das wichtigste Fest der Christen. Pfingsten erinnert an den Heiligen Geist, Weihnachten an die Geburt Jesu." },
+  { q: "Wie heißt der Fastenmonat der Muslime?", o: ["Ramadan", "Hadsch", "Advent"], a: 0, e: "Im Ramadan fasten Muslime von der Morgendämmerung bis zum Sonnenuntergang." },
+  { q: "Wie oft am Tag beten gläubige Muslime traditionell?", o: ["Dreimal", "Fünfmal", "Siebenmal"], a: 1, e: "Das Gebet (Salat) ist eine der fünf Säulen des Islam und wird fünfmal täglich verrichtet." },
+  { q: "Wie heißt das Gotteshaus der Juden?", o: ["Synagoge", "Moschee", "Kathedrale"], a: 0, e: "Die Synagoge ist Ort des Gebets, des Lernens und der Gemeinschaft." },
+  { q: "Auf wen berufen sich Juden, Christen und Muslime gemeinsam?", o: ["Abraham", "Konstantin", "Luther"], a: 0, e: "Abraham gilt in allen drei Religionen als Stammvater des Glaubens an den einen Gott." },
+  { q: "Wie heißt die Pilgerfahrt der Muslime nach Mekka?", o: ["Hadsch", "Zakat", "Schahada"], a: 0, e: "Die Hadsch soll jede Muslimin und jeder Muslim, wenn möglich, einmal im Leben unternehmen." },
+  { q: "Welche Schrift ist der Kern der jüdischen Bibel (Tanach)?", o: ["Die Tora", "Das Evangelium", "Der Koran"], a: 0, e: "Die Tora umfasst die fünf Bücher Mose. Der Tanach enthält außerdem die Propheten und die Schriften." }
+];
+const BUCKETS = ["Judentum", "Christentum", "Islam"];
+const SORT = [
+  ["Tora", 0], ["Synagoge", 0], ["Pessach", 0], ["Schabbat", 0],
+  ["Bibel", 1], ["Pfingsten", 1], ["Taufe", 1], ["Abendmahl", 1],
+  ["Koran", 2], ["Moschee", 2], ["Ramadan", 2], ["Hadsch", 2]
+];
+const GAPS = [
+  { t: "Die Heilige Schrift der Christen heißt {0}. Ihr zweiter Teil ist das {1} Testament.", s: [["Bibel", "Koran", "Tora"], ["Neue", "Alte", "Erste"]], a: [0, 0], e: "Bibel – Neues Testament (Evangelien und Briefe). Der erste Teil ist das Alte Testament." },
+  { t: "Muslime beten {0} am Tag in Richtung {1}.", s: [["fünfmal", "einmal", "zehnmal"], ["Mekka", "Jerusalem", "Rom"]], a: [0, 0], e: "Fünfmal täglich, in Richtung der Kaaba in Mekka." },
+  { t: "Im Judentum ist der {0} ein Tag der Ruhe. Der siebenarmige Leuchter heißt {1}.", s: [["Schabbat", "Sonntag", "Ramadan"], ["Menora", "Kerze", "Monstranz"]], a: [0, 0], e: "Schabbat und Menora – die Menora hat sieben Arme." },
+  { t: "An {0} feiern Christen die Geburt Jesu, an {1} seine Auferstehung.", s: [["Weihnachten", "Pfingsten", "Advent"], ["Ostern", "Weihnachten", "Pfingsten"]], a: [0, 0], e: "Weihnachten – Geburt, Ostern – Auferstehung." },
+  { t: "Die {0} Säulen des Islam sind unter anderem das Glaubensbekenntnis, das Gebet, das Fasten, die Almosengabe und die {1}.", s: [["fünf", "drei", "zehn"], ["Hadsch", "Taufe", "Beichte"]], a: [0, 0], e: "Fünf Säulen: Schahada, Salat, Zakat, Saum (Fasten) und Hadsch." }
+];
+/* ================================================================================ */
+
+const TABS = [["quiz", "❓ Quiz"], ["sort", "🧩 Zuordnen"], ["gap", "✍️ Lückentext"]];
+const tabs = $("#tabs"), stage = $("#stage");
+let mode = "quiz";
+TABS.forEach(([id, t]) => { const b = document.createElement("button"); b.textContent = t; b.id = "t-" + id; b.setAttribute("role", "tab"); b.onclick = () => { mode = id; start(); }; tabs.append(b); });
+function start() { TABS.forEach(([id]) => $("#t-" + id).setAttribute("aria-selected", id === mode)); ({ quiz, sort, gap })[mode](); }
+const starsFor = (p) => p >= .9 ? 3 : p >= .6 ? 2 : p > 0 ? 1 : 0;
+function result(score, total, again) {
+  const n = starsFor(score / total);
+  stage.innerHTML = `<div class="big">Geschafft!</div><div class="stars" aria-label="${n} von 3 Sternen">${"★".repeat(n)}${"☆".repeat(3 - n)}</div>
+    <p><b>${score} von ${total}</b> richtig. ${score === total ? "Alles richtig – stark!" : score / total >= .6 ? "Gut gemacht – ein bisschen Wiederholen lohnt sich noch." : "Übung macht den Meister – probier es gleich noch einmal."}</p>
+    <button class="btn" id="again">Nochmal üben</button> <button class="btn alt" id="other">Andere Übung</button>`;
+  $("#again").onclick = again; $("#other").onclick = () => { mode = TABS[(TABS.findIndex(t => t[0] === mode) + 1) % TABS.length][0]; start(); };
+}
+
+function quiz() {
+  const qs = shuffle(QUIZ); let i = 0, score = 0;
+  const show = () => {
+    if (i >= qs.length) return result(score, qs.length, quiz);
+    const q = qs[i], idx = shuffle(q.o.map((_, k) => k));
+    stage.innerHTML = `<div class="bar"><span>Frage ${i + 1} von ${qs.length}</span><span>${score} richtig</span></div><div class="prog"><i style="width:${i / qs.length * 100}%"></i></div>
+      <p class="q">${esc(q.q)}</p><div class="opts">${idx.map(k => `<button class="opt" data-k="${k}">${esc(q.o[k])}</button>`).join("")}</div><div id="fb"></div>`;
+    stage.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, right = k === q.a; if (right) score++;
+      stage.querySelectorAll(".opt").forEach(o => { o.disabled = true; if (+o.dataset.k === q.a) o.classList.add("ok"); });
+      if (!right) b.classList.add("bad");
+      $("#fb").innerHTML = `<div class="fb">${right ? "✅ Richtig! " : "❌ Nicht ganz. "}${esc(q.e)}</div><button class="btn" id="nx">${i + 1 < qs.length ? "Weiter" : "Ergebnis"}</button>`;
+      $("#nx").onclick = () => { i++; show(); }; $("#nx").focus();
+    });
+  };
+  show();
+}
+
+function sort() {
+  const items = shuffle(SORT.map(([t, b]) => ({ t, b, placed: null })));
+  let sel = null, checked = false;
+  const draw = () => {
+    const pool = items.filter(x => x.placed === null);
+    stage.innerHTML = `<p class="q">Zu welcher Religion gehört der Begriff?</p>
+      <p class="sub" style="margin:0 0 8px">Tippe erst einen Begriff an, dann die passende Religion.</p>
+      <div class="pool">${pool.map(x => `<button class="chip ${x === sel ? "on" : ""}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join("") || "<i>Alle Begriffe sind verteilt.</i>"}</div>
+      <div class="buckets">${BUCKETS.map((n, k) => `<div class="bucket" data-b="${k}" tabindex="0" role="button" aria-label="${n}"><h3>${n}</h3>${items.filter(x => x.placed === k).map(x => `<button class="pick ${checked ? (x.b === k ? "ok" : "bad") : ""}" data-t="${esc(x.t)}">${esc(x.t)}${checked ? (x.b === k ? " ✅" : " ❌") : ""}</button>`).join("")}</div>`).join("")}</div>
+      <div id="fb"></div>
+      <button class="btn" id="chk" ${pool.length || checked ? "disabled" : ""}>Prüfen</button>`;
+    stage.querySelectorAll(".chip").forEach(c => c.onclick = () => { sel = items.find(x => x.t === c.dataset.t); draw(); });
+    stage.querySelectorAll(".bucket").forEach(bk => bk.onclick = (ev) => {
+      if (checked) return;
+      const pk = ev.target.closest(".pick");
+      if (pk) { items.find(x => x.t === pk.dataset.t).placed = null; sel = null; draw(); return; }
+      if (sel) { sel.placed = +bk.dataset.b; sel = null; draw(); }
+    });
+    $("#chk").onclick = () => {
+      checked = true; const ok = items.filter(x => x.placed === x.b).length; draw();
+      $("#fb").innerHTML = `<div class="fb">${ok === items.length ? "✅ Alles richtig!" : `${ok} von ${items.length} richtig. Die ❌ gehören woanders hin.`}</div><button class="btn" id="re">Nochmal</button>`;
+      $("#chk").disabled = true; $("#re").onclick = sort;
+    };
+  };
+  draw();
+}
+
+function gap() {
+  const gs = shuffle(GAPS); let i = 0, score = 0;
+  const show = () => {
+    if (i >= gs.length) return result(score, gs.length, gap);
+    const g = gs[i];
+    const html = esc(g.t).replace(/\{(\d)\}/g, (_, n) => `<select data-n="${n}" aria-label="Lücke ${+n + 1}"><option value="">…</option>${shuffle(g.s[n].map((o, k) => [o, k])).map(([o, k]) => `<option value="${k}">${esc(o)}</option>`).join("")}</select>`);
+    stage.innerHTML = `<div class="bar"><span>Satz ${i + 1} von ${gs.length}</span><span>${score} richtig</span></div><div class="prog"><i style="width:${i / gs.length * 100}%"></i></div>
+      <p class="q">Setze die richtigen Wörter ein.</p><p class="gap">${html}</p><div id="fb"></div><button class="btn" id="chk">Prüfen</button>`;
+    $("#chk").onclick = () => {
+      const sels = [...stage.querySelectorAll("select")];
+      if (sels.some(s => s.value === "")) { $("#fb").innerHTML = `<div class="fb">Bitte fülle erst alle Lücken aus.</div>`; return; }
+      let all = true; sels.forEach(s => { const r = +s.value === g.a[+s.dataset.n]; s.classList.add(r ? "ok" : "bad"); s.disabled = true; if (!r) all = false; });
+      if (all) score++;
+      $("#fb").innerHTML = `<div class="fb">${all ? "✅ Richtig! " : "❌ Nicht ganz. "}${esc(g.e)}</div>`;
+      const b = $("#chk"); b.textContent = i + 1 < gs.length ? "Weiter" : "Ergebnis"; b.onclick = () => { i++; show(); };
+    };
+  };
+  show();
+}
+start();
+</script>
+</body>
+</html>

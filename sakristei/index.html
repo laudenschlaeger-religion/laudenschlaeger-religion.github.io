@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><script src="/warp-in.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Das Geheimnis der Sakristei · Escape Room</title>
+<meta name="description" content="Escape Room zu Bibel, Judentum, Islam und Christentum – im Team gegen die Zeit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: geheimnisvoll, aber freundlich – Entdeckung statt Gruselstimmung
+   IDEA: Beim Renovieren einer Kirche (Maler-Team!) taucht hinter dem Gerüst eine verschlossene Tür auf; vier Stationen liefern vier Ziffern
+   COLOUR/TYPE: Nachtblau, Kerzengold, Rubinrot wie Kirchenfenster; Fraunces + Nunito Sans */
+:root{--bg:#161b33;--bg2:#262d57;--card:#fffaf0;--ink:#1d2540;--mut:#6a6f8a;--gold:#f2c14e;--ok:#2e8b57;--bad:#c0392b;--line:#eadfc6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:#fff;font:17px/1.55 "Nunito Sans",system-ui,sans-serif;min-height:100vh;background:radial-gradient(900px 480px at 80% -10%,rgba(242,193,78,.2),transparent 60%),radial-gradient(700px 400px at 0 20%,rgba(190,60,80,.18),transparent 60%),linear-gradient(170deg,var(--bg2),var(--bg) 70%)}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+a.back{display:inline-block;color:var(--gold);font-weight:800;text-decoration:none;margin-bottom:6px}
+h1{font:700 clamp(28px,5vw,42px)/1.1 Fraunces,Georgia,serif;margin:4px 0 6px;color:var(--gold)}
+h2{font:700 24px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.card .mut{color:var(--mut)}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;font-weight:800}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px}
+.lock{display:flex;gap:10px;margin:10px 0 4px}
+.lock .d{width:58px;height:70px;border-radius:14px;border:3px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font:700 34px Fraunces,Georgia,serif;color:var(--ink)}
+.lock .d.ok{border-color:var(--ok);background:#e4f5ec}
+.lock .d.q{color:#b9b09a}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.st{border:3px solid var(--line);border-radius:18px;background:#fff;padding:14px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.st:hover{border-color:var(--gold)}
+.st b{display:block;font:700 19px Fraunces,Georgia,serif}
+.st.done{border-color:var(--ok);background:#e4f5ec}
+.st .ic{font-size:30px}
+.qb{margin:0 0 16px}
+.qb .q{font-weight:800;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin:0 0 8px;font:700 16px "Nunito Sans",sans-serif;color:var(--ink);cursor:pointer;min-height:46px}
+.opt.sel{border-color:#27407a;background:#eaf0ff}
+.opt.ok{border-color:var(--ok);background:#e4f5ec}
+.opt.bad{border-color:var(--bad);background:#fbe6e3}
+.btn{border:0;background:#27407a;color:#fff;font:800 17px "Nunito Sans",sans-serif;padding:12px 22px;border-radius:99px;cursor:pointer;min-height:46px;margin:6px 8px 0 0}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.btn.alt{background:#fff;color:#27407a;border:2px solid #27407a}
+input.t{font:700 20px "Nunito Sans",sans-serif;padding:12px 14px;border-radius:12px;border:3px solid var(--line);width:100%;max-width:340px;color:var(--ink)}
+input.code{font:700 30px Fraunces,Georgia,serif;letter-spacing:12px;text-align:center;max-width:240px}
+.msg{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#f2efe6;font-weight:700}
+.msg.bad{background:#fbe6e3}.msg.ok{background:#e4f5ec}
+.hint{background:#fff4d6;border-left:6px solid var(--gold);padding:10px 14px;border-radius:10px;margin:10px 0;font-weight:600}
+.cert{border:6px double var(--gold);border-radius:18px;padding:18px;text-align:center;background:#fffdf5}
+.cert .big{font:700 30px Fraunces,Georgia,serif;color:#27407a}
+.board{width:100%;border-collapse:collapse;margin-top:8px}
+.board td,.board th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}.card{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back noprint" href="/">← Zurück zur Galaxie</a>
+  <h1>Das Geheimnis der Sakristei</h1>
+  <div class="top noprint" id="top" hidden><span class="pill" id="who"></span><span class="pill">⏱ <span id="clock">00:00</span></span><span class="pill">💡 Tipps: <span id="hn">0</span></span></div>
+  <div class="card" id="stage" aria-live="polite"></div>
+</div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TIME_LIMIT = 45 * 60;              // Sekunden – hier ändern
+const HINT_COST = 60;                    // Strafsekunden pro Tipp
+
+/* ===================== INHALT – hier lässt sich alles anpassen ===================== */
+const STORY = "Ihr seid das Maler-Team, das die alte Stadtkirche renoviert. Beim Abbau des Gerüsts entdeckt ihr hinter einem Vorhang eine kleine, verschlossene Tür: die Sakristei. Auf dem Schloss stehen vier Ziffern-Räder. Vier Orte in der Kirche tragen je ein Rätsel – jedes Rätsel verrät eine Ziffer. Schafft ihr es in 45 Minuten?";
+const STATIONS = [
+  { ic: "📖", name: "Die Wandbilder", story: "Über dem Altar hängen Bilder der Evangelisten – Mensch, Löwe, Stier und Adler. Ein Zettel liegt darunter: „Wer die Bibel kennt, kennt die Zahl.“",
+    qs: [
+      { q: "Wie heißt die Heilige Schrift der Christen?", o: ["Koran", "Bibel", "Tora"], a: 1 },
+      { q: "Was bedeutet das Wort „Christus“?", o: ["Der Gesalbte", "Der Maler", "Der Lehrer"], a: 0 },
+      { q: "Wie viele Evangelien stehen im Neuen Testament?", o: ["3", "4", "12"], a: 1, digit: true }
+    ], digit: 4, solve: "Matthäus, Markus, Lukas, Johannes – vier Evangelien. Die erste Ziffer ist die 4.", hints: ["Die Evangelisten-Symbole an den Wänden sind eine Spur: Mensch, Löwe, Stier, Adler.", "Die Namen der Evangelisten beginnen mit M, M, L und J."] },
+  { ic: "🌙", name: "Der Gebetsteppich", story: "In einer Nische liegt ein Gebetsteppich – Teil einer Ausstellung zum Dialog der Religionen, die die Gemeinde plant. Daneben hängt ein Kalender mit markierten Gebetszeiten.",
+    qs: [
+      { q: "Wie heißt die Heilige Schrift der Muslime?", o: ["Koran", "Bibel", "Talmud"], a: 0 },
+      { q: "Wie heißt die Pilgerfahrt nach Mekka?", o: ["Pessach", "Hadsch", "Advent"], a: 1 },
+      { q: "Wie oft am Tag beten gläubige Muslime traditionell?", o: ["3-mal", "5-mal", "7-mal"], a: 1, digit: true }
+    ], digit: 5, solve: "Das Gebet ist eine der fünf Säulen des Islam und wird fünfmal täglich verrichtet. Die zweite Ziffer ist die 5.", hints: ["Auf dem Kalender sind die Gebetszeiten markiert – zählt sie!", "Morgens, mittags, nachmittags, abends und nachts."] },
+  { ic: "🕎", name: "Der Leuchter", story: "Im Fenster steht ein goldener Leuchter, ebenfalls Teil der Ausstellung zum Dialog der Religionen. Er stammt aus dem Judentum und hat eine ganz besondere Form.",
+    qs: [
+      { q: "Wie heißt der wöchentliche Ruhetag im Judentum?", o: ["Schabbat", "Ramadan", "Ostern"], a: 0 },
+      { q: "Wie heißt das jüdische Gotteshaus?", o: ["Moschee", "Synagoge", "Kapelle"], a: 1 },
+      { q: "Wie viele Arme hat die Menora, der klassische Leuchter?", o: ["5", "7", "9"], a: 1, digit: true }
+    ], digit: 7, solve: "Die Menora ist ein siebenarmiger Leuchter. Die dritte Ziffer ist die 7.", hints: ["Zählt die Arme am Leuchter im Fenster.", "Es ist eine ungerade Zahl zwischen fünf und neun – und in der Bibel eine besondere Zahl."] },
+  { ic: "🌍", name: "Das Schöpfungsfenster", story: "Das große Buntglasfenster zeigt die Schöpfung: Licht, Himmel, Meer, Pflanzen, Sterne, Tiere, Menschen. Darunter steht ein Rätsel für alle, die an Abraham glauben – ob Juden, Christen oder Muslime.",
+    qs: [
+      { q: "Auf wen berufen sich Juden, Christen und Muslime gemeinsam?", o: ["Abraham", "Luther", "Konstantin"], a: 0 },
+      { q: "Wie heißt der erste Teil der christlichen Bibel, der auch in der jüdischen Bibel vorkommt?", o: ["Altes Testament", "Evangelium", "Offenbarung"], a: 0 },
+      { q: "Nach der biblischen Schöpfungserzählung ruht Gott am siebten Tag. In wie vielen Tagen davor schafft er die Welt?", o: ["4", "6", "10"], a: 1, digit: true }
+    ], digit: 6, solve: "Sechs Schöpfungstage, am siebten Tag ruht Gott – daher der Ruhetag. Die vierte Ziffer ist die 6.", hints: ["Zählt die Bildfelder im Fenster – eines davon zeigt die Ruhe.", "Der siebte Tag ist der Ruhetag – alle Tage davor sind Arbeitstage."] }
+];
+const CODE = STATIONS.map(s => s.digit).join("");   // 4576
+const FINAL = "Das Schloss klickt. Die Tür schwingt auf – in der Sakristei liegen Kerzen, Gewänder, ein altes Gesangbuch und ein Brief: „Danke, dass ihr unsere Kirche mit Respekt und Wissen renoviert. Jeder Glaube, der Gutes will, hat hier seinen Platz.“";
+/* ==================================================================================== */
+
+const KEY = "sakristei-board";
+let S = null, tick = null;
+const fmt = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const elapsed = () => Math.round((Date.now() - S.t0) / 1000) + S.hints * HINT_COST;
+function board() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+function saveBoard(e) { try { const b = board(); b.push(e); b.sort((x, y) => x.sec - y.sec); localStorage.setItem(KEY, JSON.stringify(b.slice(0, 10))); } catch (e2) {} }
+
+function intro() {
+  $("#top").hidden = true; clearInterval(tick);
+  const b = board();
+  $("#stage").innerHTML = `<h2>Willkommen im Team!</h2><p>${esc(STORY)}</p>
+    <p class="mut">Spielt zu zweit bis viert an einem Gerät oder jedes Team an einem eigenen. Für jeden Tipp werden ${HINT_COST} Sekunden aufgerechnet.</p>
+    <label for="tn" style="font-weight:800">Teamname</label><br><input class="t" id="tn" maxlength="30" placeholder="z. B. Pinselhelden" autocomplete="off">
+    <br><button class="btn gold" id="go">Rätsel starten</button>
+    ${b.length ? `<h2 style="margin-top:22px">Bestenliste auf diesem Gerät</h2><table class="board"><tr><th>#</th><th>Team</th><th>Zeit</th></tr>${b.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(e.name)}</td><td>${fmt(e.sec)}</td></tr>`).join("")}</table>` : ""}`;
+  $("#go").onclick = () => { const n = $("#tn").value.trim(); if (!n) { $("#tn").focus(); return; } S = { name: n, t0: Date.now(), hints: 0, done: [], cur: null }; $("#top").hidden = false; $("#who").textContent = "👥 " + n; tick = setInterval(clock, 500); hub(); };
+  $("#tn").onkeydown = (e) => { if (e.key === "Enter") $("#go").click(); };
+}
+function clock() {
+  const e = elapsed(); $("#clock").textContent = fmt(Math.max(0, TIME_LIMIT - e)); $("#hn").textContent = S.hints;
+  if (e >= TIME_LIMIT && !S.over) { S.over = true; clearInterval(tick); timeUp(); }
+}
+function lockHtml() { return `<div class="lock" aria-label="Zahlenschloss">${STATIONS.map((s, i) => `<div class="d ${S.done.includes(i) ? "ok" : "q"}">${S.done.includes(i) ? s.digit : "?"}</div>`).join("")}</div>`; }
+function hub() {
+  S.cur = null;
+  const all = S.done.length === STATIONS.length;
+  $("#stage").innerHTML = `<h2>Die Kirche</h2><p>Wählt eine Station. Jede gelöste Station verrät eine Ziffer.</p>${lockHtml()}
+    <div class="stations">${STATIONS.map((s, i) => `<button class="st ${S.done.includes(i) ? "done" : ""}" data-i="${i}"><span class="ic">${s.ic}</span><b>${esc(s.name)}</b>${S.done.includes(i) ? "✅ gelöst" : "offen"}</button>`).join("")}</div>
+    ${all ? `<div class="msg ok">Alle vier Ziffern sind da! Gebt den Code am Schloss ein – in der Reihenfolge der Stationen.</div>
+    <p style="margin-top:12px"><input class="t code" id="code" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Code"> <button class="btn gold" id="open">Tür öffnen</button></p><div id="cm"></div>` : ""}`;
+  document.querySelectorAll(".st").forEach(b => b.onclick = () => station(+b.dataset.i));
+  if (all) {
+    $("#open").onclick = () => { if ($("#code").value.trim() === CODE) win(); else { $("#cm").innerHTML = `<div class="msg bad">Das Schloss rührt sich nicht. Prüft die Ziffern und ihre Reihenfolge noch einmal.</div>`; } };
+    $("#code").onkeydown = (e) => { if (e.key === "Enter") $("#open").click(); };
+  }
+}
+function station(i) {
+  const st = STATIONS[i]; S.cur = i; S.hintIdx = 0;
+  if (S.done.includes(i)) { $("#stage").innerHTML = `<h2>${st.ic} ${esc(st.name)}</h2><div class="msg ok">${esc(st.solve)}</div><button class="btn" id="bk">Zurück zur Kirche</button>`; $("#bk").onclick = hub; return; }
+  const pick = st.qs.map(() => null);
+  $("#stage").innerHTML = `<h2>${st.ic} ${esc(st.name)}</h2><p>${esc(st.story)}</p>
+    ${st.qs.map((q, qi) => `<div class="qb"><p class="q">${qi + 1}. ${esc(q.q)}</p>${q.o.map((o, k) => `<button class="opt" data-q="${qi}" data-k="${k}">${esc(o)}</button>`).join("")}</div>`).join("")}
+    <div id="hints"></div><div id="fb"></div>
+    <button class="btn gold" id="chk">Prüfen</button><button class="btn alt" id="hint">💡 Tipp (+${HINT_COST} s)</button><button class="btn alt" id="bk">Zurück</button>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    if (b.disabled) return; const qi = +b.dataset.q; pick[qi] = +b.dataset.k;
+    document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(o => o.classList.toggle("sel", o === b));
+  });
+  $("#bk").onclick = hub;
+  $("#hint").onclick = () => { if (S.hintIdx >= st.hints.length) { $("#hints").insertAdjacentHTML("beforeend", `<div class="hint">Mehr Tipps gibt es nicht – ihr schafft das!</div>`); return; } S.hints++; $("#hints").insertAdjacentHTML("beforeend", `<div class="hint">💡 ${esc(st.hints[S.hintIdx++])}</div>`); clock(); };
+  $("#chk").onclick = () => {
+    if (pick.some(p => p === null)) { $("#fb").innerHTML = `<div class="msg">Beantwortet bitte zuerst alle Fragen.</div>`; return; }
+    let wrong = 0;
+    st.qs.forEach((q, qi) => document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(o => { const k = +o.dataset.k; o.classList.remove("ok", "bad"); if (k === pick[qi]) o.classList.add(k === q.a ? "ok" : "bad"); if (k === pick[qi] && k !== q.a) wrong++; }));
+    if (wrong) { $("#fb").innerHTML = `<div class="msg bad">${wrong === 1 ? "Eine Antwort stimmt noch nicht" : wrong + " Antworten stimmen noch nicht"} (rot markiert). Überlegt noch einmal gemeinsam.</div>`; return; }
+    S.done.push(i);
+    $("#stage").innerHTML = `<h2>${st.ic} ${esc(st.name)}</h2><div class="msg ok">Alles richtig! ${esc(st.solve)}</div>${lockHtml()}<button class="btn gold" id="bk">Zurück zur Kirche</button>`;
+    $("#bk").onclick = hub;
+  };
+}
+function win() {
+  clearInterval(tick); const sec = elapsed(); saveBoard({ name: S.name, sec });
+  $("#top").hidden = true;
+  $("#stage").innerHTML = `<div class="cert"><div class="mut">Urkunde</div><div class="big">${esc(S.name)}</div><p>hat das Geheimnis der Sakristei gelüftet!</p><p><b>Zeit inkl. Tipps: ${fmt(sec)}</b> · Tipps: ${S.hints}</p><p>${esc(FINAL)}</p></div>
+    <p class="noprint"><button class="btn" onclick="window.print()">🖨 Urkunde drucken</button><button class="btn alt" id="again">Neues Team</button></p>`;
+  $("#again").onclick = intro;
+}
+function timeUp() {
+  $("#stage").innerHTML = `<h2>⏰ Die Zeit ist um!</h2><p>Die Kirche muss abgeschlossen werden – aber ihr wart nah dran: ${S.done.length} von ${STATIONS.length} Ziffern habt ihr gefunden.</p><button class="btn gold" id="again">Neuer Versuch</button>`;
+  $("#again").onclick = intro;
+}
+intro();
+</script>
+</body>
+</html>
